@@ -18,5 +18,7 @@
     "pino": "^8.16.0",
     "pino-http": "^9.0.0"
   },
-  "devDependencies": { "nodemon": "^3.0.2" }
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
 }

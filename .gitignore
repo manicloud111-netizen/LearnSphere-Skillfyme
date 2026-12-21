@@ -46,3 +46,15 @@ coverage/
 # Kubernetes secrets (never commit these)
 k8s/base/secrets.yaml
 k8s/overlays/*/secrets.yaml
+Project-1-LearnSphere_Skillfyme/
+.pnp.cjs
+.pnp.loader.mjs
+backups/
+*.backup
+*.bak
+*.new.mjs
+react-course-backup*.json
+
+# Local backup files
+*.stripe-backup
+*.bak

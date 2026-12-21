@@ -56,7 +56,7 @@ export default function Footer() {
             {subState === 'success' ? (
               <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-xl px-5 py-3 text-sm font-medium">
                 <CheckCircle className="h-4 w-4 shrink-0" />
-                You're subscribed! Check your inbox.
+                You&apos;re subscribed! Check your inbox.
               </div>
             ) : (
               <div className="flex flex-col gap-1.5 w-full sm:w-auto">
@@ -163,3 +163,4 @@ export default function Footer() {
     </footer>
   );
 }
+

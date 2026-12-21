@@ -30,9 +30,16 @@ authRouter.post('/login', async (req, res, next) => {
       role: 'learner',
     };
 
-    const token = jwt.sign({ sub: user.id, email: user.email, role: user.role }, JWT_SECRET, {
-      expiresIn: JWT_EXPIRES,
-    });
+   const token = jwt.sign(
+  {
+    sub: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  },
+  JWT_SECRET,
+  { expiresIn: JWT_EXPIRES }
+);
 
     res.json({ user, token });
   } catch (err) {
@@ -52,9 +59,16 @@ authRouter.post('/register', async (req, res, next) => {
       role: 'learner',
     };
 
-    const token = jwt.sign({ sub: user.id, email: user.email, role: user.role }, JWT_SECRET, {
-      expiresIn: JWT_EXPIRES,
-    });
+    const token = jwt.sign(
+  {
+    sub: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  },
+  JWT_SECRET,
+  { expiresIn: JWT_EXPIRES }
+     );
 
     res.status(201).json({ user, token });
   } catch (err) {
@@ -68,8 +82,14 @@ authRouter.get('/me', (req, res) => {
   if (!header?.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
   try {
     const payload = jwt.verify(header.slice(7), JWT_SECRET);
-    res.json({ user: { id: payload.sub, email: payload.email, role: payload.role } });
-  } catch {
+res.json({
+  user: {
+    id: payload.sub,
+    name: payload.name || 'Learner',
+    email: payload.email,
+    role: payload.role,
+  },
+});  } catch {
     res.status(401).json({ error: 'Invalid token' });
   }
 });

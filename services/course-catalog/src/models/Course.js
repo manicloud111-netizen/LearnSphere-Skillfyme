@@ -1,4 +1,27 @@
+
 import mongoose from 'mongoose';
+
+const LessonSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  description: String,
+  content: { type: String, default: '' },
+  videoUrl: { type: String, default: '' },
+  duration: { type: String, default: '15 min' },
+  resources: [
+    {
+      title: String,
+      url: String,
+    },
+  ],
+  quiz: [
+    {
+      question: String,
+      options: [String],
+      correctAnswer: Number,
+      explanation: String,
+    },
+  ],
+});
 
 const ModuleSchema = new mongoose.Schema({
   title: { type: String, required: true },
@@ -7,6 +30,7 @@ const ModuleSchema = new mongoose.Schema({
   lessons: { type: Number, default: 0 },
   duration: String,
   topics: [String],
+  lessonContent: [LessonSchema],
 });
 
 const InstructorRefSchema = new mongoose.Schema({

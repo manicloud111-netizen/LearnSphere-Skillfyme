@@ -1,3 +1,13 @@
+﻿import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const projectRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../../'
+);
+
+dotenv.config({ path: path.join(projectRoot, '.env') });
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -15,7 +25,7 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/skillf
 app.use(helmet());
 app.use(compression());
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(pinoHttp({ logger }));
 
 // Health
@@ -46,3 +56,4 @@ mongoose.connect(MONGODB_URI)
   });
 
 export default app;
+

@@ -58,19 +58,43 @@ function CourseThumbnail({ category, title }) {
 export default function CourseDetailPage() {
   const { courseId } = useParams();
 
-  const { data: courseData, isLoading } = useQuery({
+  const { data: courseData, isLoading, isError } = useQuery({
     queryKey: ['course', courseId],
     queryFn: () => courseApi.get(courseId).then((r) => r.data),
-    placeholderData: PLACEHOLDER_COURSE,
     retry: 1,
   });
 
-  const course = courseData || PLACEHOLDER_COURSE;
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-24">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
 
-  if (isLoading && !courseData) return <div className="flex justify-center py-24"><LoadingSpinner size="lg" /></div>;
+  if (isError || !courseData) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-24 text-center">
+        <h2 className="text-2xl font-bold text-gray-900 mb-3">
+          Course not found
+        </h2>
+        <p className="text-gray-500 mb-5">
+          Unable to load this course. Please try again.
+        </p>
+        <Link to="/courses" className="btn-primary px-6 py-3">
+          Browse Courses
+        </Link>
+      </div>
+    );
+  }
 
-  const level = course.level || 'intermediate';
-  const totalLessons = (course.modules || PLACEHOLDER_MODULES).reduce((sum, m) => sum + (m.lessons || 0), 0);
+  const course = courseData;
+  const level = course.level || 'beginner';
+  const modules = Array.isArray(course.modules) ? course.modules : [];
+  const totalLessons = modules.reduce(
+    (sum, module) => sum + (module.lessons || 0),
+    0
+  );
 
   return (
     <div className="bg-white">
@@ -171,9 +195,9 @@ export default function CourseDetailPage() {
 
           {/* What You'll Learn */}
           <section className="border border-gray-200 rounded-2xl p-7">
-            <h2 className="text-xl font-bold text-gray-900 mb-5">What you'll learn</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-5">What you&apos;ll learn</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {(course.learningOutcomes || PLACEHOLDER_OUTCOMES).map((outcome, i) => (
+              {(course.learningOutcomes || []).map((outcome, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <CheckCircle className="h-5 w-5 text-brand-600 shrink-0 mt-0.5" />
                   <span className="text-sm text-gray-700 leading-snug">{outcome}</span>
@@ -186,7 +210,7 @@ export default function CourseDetailPage() {
           <section>
             <h2 className="text-xl font-bold text-gray-900 mb-5">Requirements</h2>
             <ul className="space-y-3">
-              {(course.requirements || PLACEHOLDER_REQUIREMENTS).map((req, i) => (
+              {(course.requirements || []).map((req, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm text-gray-700">
                   <AlertCircle className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
                   <span>{req}</span>
@@ -199,10 +223,10 @@ export default function CourseDetailPage() {
           <section>
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-xl font-bold text-gray-900">Course Curriculum</h2>
-              <span className="text-sm text-gray-500">{(course.modules || PLACEHOLDER_MODULES).length} sections · {totalLessons} lessons · {course.durationHours}h total</span>
+              <span className="text-sm text-gray-500">{modules.length} sections · {totalLessons} lessons · {course.durationHours}h total</span>
             </div>
             <div className="border border-gray-200 rounded-2xl divide-y divide-gray-100 overflow-hidden">
-              {(course.modules || PLACEHOLDER_MODULES).map((module, i) => (
+              {modules.map((module, i) => (
                 <details key={i} className="group" open={i === 0}>
                   <summary className="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-gray-50 transition-colors list-none">
                     <div className="flex items-center gap-3 min-w-0">
@@ -261,64 +285,3 @@ export default function CourseDetailPage() {
   );
 }
 
-const PLACEHOLDER_REQUIREMENTS = [
-  'Basic understanding of Linux command line (file navigation, permissions)',
-  'Familiarity with any programming language (Python, Go, or JavaScript preferred)',
-  'A computer with at least 8 GB RAM to run local Kubernetes clusters (Docker Desktop or Minikube)',
-  'No prior Kubernetes or Docker experience required — we start from the fundamentals',
-  'An AWS, GCP, or Azure free-tier account for cloud lab exercises (setup guide included)',
-];
-
-const PLACEHOLDER_OUTCOMES = [
-  'Design and deploy production-grade microservice architectures on Kubernetes',
-  'Implement fully automated CI/CD pipelines with GitHub Actions & ArgoCD',
-  'Apply distributed systems patterns: circuit breaker, saga, CQRS, and event sourcing',
-  'Configure Istio service mesh for observability, mTLS, and traffic management',
-  'Monitor and alert with Prometheus, Grafana, Loki, and distributed tracing (Jaeger)',
-  'Secure microservices with RBAC, OPA policies, and secrets management (Vault)',
-  'Autoscale workloads with HPA, VPA, and KEDA event-driven autoscaling',
-  'Reduce cloud costs with spot instances, resource quotas, and cost allocation tags',
-];
-
-const PLACEHOLDER_MODULES = [
-  {
-    title: 'Introduction to Cloud-Native Development',
-    lessons: 6, duration: '2h 30m',
-    topics: ['What is Cloud-Native and Why It Matters', 'The 12-Factor App Methodology', 'Containers vs Virtual Machines', 'Kubernetes Architecture Deep Dive', 'Setting Up Your Local Lab Environment'],
-  },
-  {
-    title: 'Containerization with Docker',
-    lessons: 9, duration: '3h 45m',
-    topics: ['Writing Lean, Production-Ready Dockerfiles', 'Multi-Stage Builds for Smaller Images', 'Docker Compose for Local Development', 'Container Security & Image Scanning', 'Publishing to Container Registries (ECR, GCR, GHCR)'],
-  },
-  {
-    title: 'Kubernetes Core Concepts',
-    lessons: 14, duration: '5h 30m',
-    topics: ['Pods, ReplicaSets & Deployments', 'Services, Ingress & DNS', 'ConfigMaps & Secrets Management', 'Persistent Volumes & StatefulSets', 'Horizontal & Vertical Pod Autoscaling', 'Namespaces, RBAC & Network Policies'],
-  },
-  {
-    title: 'CI/CD & GitOps Pipelines',
-    lessons: 10, duration: '4h 00m',
-    topics: ['GitHub Actions: Build, Test & Publish', 'ArgoCD for GitOps Continuous Delivery', 'Blue-Green & Canary Deployments', 'Rollback Strategies & Release Gating', 'Secrets in CI/CD with Vault & Sealed Secrets'],
-  },
-  {
-    title: 'Observability, Security & Cost Optimization',
-    lessons: 11, duration: '4h 15m',
-    topics: ['Prometheus Metrics & Custom Dashboards', 'Distributed Tracing with Jaeger & OpenTelemetry', 'Centralized Logging with Loki & Grafana', 'Istio Service Mesh: mTLS & Traffic Shaping', 'FinOps: Kubecost, Spot Nodes & Right-Sizing'],
-  },
-];
-
-const PLACEHOLDER_COURSE = {
-  id: '1',
-  title: 'Cloud-Native Architecture with Kubernetes',
-  category: 'Cloud & DevOps',
-  level: 'intermediate',
-  description: 'Master the full cloud-native stack — from writing production Dockerfiles to managing multi-cluster Kubernetes environments at scale. Built on real-world scenarios from Google Cloud, AWS, and Azure deployments.',
-  instructor: { name: 'Priya Mehta' },
-  rating: 4.8,
-  reviewCount: 2341,
-  durationHours: 24,
-  enrolledCount: 18500,
-  price: 79.99,
-  language: 'English',
-};

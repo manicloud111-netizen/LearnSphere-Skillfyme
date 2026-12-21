@@ -1,0 +1,113 @@
+
+[
+  {
+    "title": "What is Kubernetes?",
+    "description": "Understand Kubernetes, clusters, Pods, and desired state.",
+    "content": "## Introduction\nKubernetes (K8s) is an open-source platform for deploying, managing, and scaling containerized applications. It automates scheduling, recovery, and application availability.\n\n## Key concepts\n- Cluster: A group of machines managed by Kubernetes.\n- Control plane: Makes cluster-wide management decisions.\n- Worker node: Runs application workloads.\n- Pod: The smallest deployable Kubernetes unit. It can contain one or more containers.\n- Deployment: Manages replicated Pods and helps maintain the desired state.\n\n## Desired state\nYou declare the state you want, such as three replicas of an application. Kubernetes continuously works to make the actual state match the declared state.\n\n## Example\nA web application runs in three Pod replicas. If one Pod fails, Kubernetes can create a replacement.\n\n## Summary\nKubernetes provides declarative management, scheduling, self-healing, scaling, and service discovery.",
+    "duration": "35 min",
+    "videoUrl": "",
+    "resources": [
+      {
+        "title": "Kubernetes Overview",
+        "url": "https://kubernetes.io/docs/concepts/overview/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "What is the smallest deployable unit in Kubernetes?",
+        "options": ["Node", "Pod", "Cluster", "Deployment"],
+        "correctAnswer": 1,
+        "explanation": "A Pod is the smallest deployable unit and can contain one or more containers."
+      }
+    ]
+  },
+  {
+    "title": "Container orchestration",
+    "description": "Learn how Kubernetes automates container scheduling, scaling, and recovery.",
+    "content": "## What is orchestration?\nContainer orchestration automates deployment and operation of containerized applications across machines.\n\n## What Kubernetes automates\n- Scheduling: Selects a suitable worker node for a Pod.\n- Self-healing: Replaces failed Pods managed by controllers.\n- Scaling: Increases or decreases replicas.\n- Service discovery: Provides stable communication endpoints.\n- Rolling updates: Gradually replaces application versions.\n- Rollbacks: Helps return to a previous Deployment revision.\n\n## Example\nA Deployment configured with three replicas keeps three application Pods running. If a Pod fails, its controller works to restore the desired replica count.\n\n## Summary\nOrchestration reduces repetitive operational work and helps applications remain available.",
+    "duration": "35 min",
+    "videoUrl": "",
+    "resources": [
+      {
+        "title": "Kubernetes Workloads",
+        "url": "https://kubernetes.io/docs/concepts/workloads/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Kubernetes capability replaces failed Pods to maintain the desired replica count?",
+        "options": ["Self-healing through controllers", "Docker image build", "DNS registration only", "Manual scheduling"],
+        "correctAnswer": 0,
+        "explanation": "Controllers such as Deployments create replacement Pods to maintain the desired state."
+      }
+    ]
+  },
+  {
+    "title": "Kubernetes use cases",
+    "description": "Explore common workloads and when Kubernetes is useful.",
+    "content": "## Common use cases\n- Microservices: Run independently deployable application components.\n- Web applications: Scale stateless services horizontally.\n- Stateful applications: Manage workloads requiring stable identity and persistent storage using StatefulSets and PersistentVolumes.\n- Batch processing: Run Jobs and scheduled CronJobs.\n- Hybrid and multi-cloud: Use consistent orchestration across supported environments.\n\n## When Kubernetes may not be necessary\nA small application with simple hosting needs may be easier and cheaper to operate on a virtual machine or managed application platform. Kubernetes introduces operational complexity and requires monitoring, security, upgrades, and capacity planning.\n\n## Practical example\nAn online store may run its frontend, product API, and order service as separate Deployments. A database may require persistent storage and an appropriate stateful design.\n\n## Summary\nChoose Kubernetes when its orchestration, scaling, and deployment capabilities justify the operational overhead.",
+    "duration": "30 min",
+    "videoUrl": "",
+    "resources": [
+      {
+        "title": "Kubernetes Concepts",
+        "url": "https://kubernetes.io/docs/concepts/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Kubernetes workload is designed for applications needing stable network identity and persistent storage?",
+        "options": ["Job", "StatefulSet", "ConfigMap", "ReplicaSet"],
+        "correctAnswer": 1,
+        "explanation": "StatefulSets provide stable identities and can associate persistent storage with Pods."
+      }
+    ]
+  },
+  {
+    "title": "Minikube setup",
+    "description": "Prepare a local Kubernetes environment on Windows using Minikube.",
+    "content": "## What is Minikube?\nMinikube runs a local Kubernetes cluster for learning, development, and testing.\n\n## Prerequisites\nUse a Windows machine with virtualization enabled and a supported Minikube driver or container runtime. Install kubectl and Minikube using their official installation instructions. Docker Desktop is one possible driver.\n\n## Start your cluster\nOpen PowerShell and run:\n\n```powershell\nminikube start\n```\n\n## Check the cluster\n\n```powershell\nkubectl get nodes\nkubectl get pods -A\nminikube status\n```\n\n## Open the dashboard\n\n```powershell\nminikube dashboard\n```\n\n## Troubleshooting\nIf startup fails, check that your container runtime or selected driver is running, virtualization is available, and your machine has sufficient memory and CPU. Review the Minikube error output before changing configuration.\n\n## Cleanup\n\n```powershell\nminikube stop\n```\n\n## Summary\nMinikube provides a local environment for practicing Kubernetes.",
+    "duration": "40 min",
+    "videoUrl": "",
+    "resources": [
+      {
+        "title": "Minikube Official Start Guide",
+        "url": "https://minikube.sigs.k8s.io/docs/start/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which command starts a local Minikube cluster?",
+        "options": ["kubectl start", "minikube start", "docker start kubernetes", "kubeadm start"],
+        "correctAnswer": 1,
+        "explanation": "The minikube start command creates or starts the local Minikube cluster."
+      }
+    ]
+  },
+  {
+    "title": "First cluster",
+    "description": "Deploy and expose your first application on Kubernetes.",
+    "content": "## Goal\nDeploy an Nginx web server to your local Minikube cluster and access it through a Kubernetes Service.\n\n## Step 1: Create a Deployment\nRun these commands in PowerShell:\n\n```powershell\nkubectl create deployment hello --image=nginx\nkubectl get deployments\nkubectl get pods\n```\n\nWait until the Pod is Ready before continuing.\n\n## Step 2: Expose the application\n\n```powershell\nkubectl expose deployment hello --type=NodePort --port=80\nkubectl get services\n```\n\nA Service provides a stable network endpoint for accessing the application.\n\n## Step 3: Open the application\n\n```powershell\nminikube service hello\n```\n\n## Step 4: Inspect and clean up\n\n```powershell\nkubectl describe deployment hello\nkubectl get all\nkubectl delete service hello\nkubectl delete deployment hello\n```\n\nThese cleanup commands affect the hello resources created for this exercise in your selected Kubernetes context. Check your current context before running them.\n\n## Learning outcome\nYou have created a Deployment, checked Pods, exposed an application with a Service, accessed it, and removed the practice resources.",
+    "duration": "40 min",
+    "videoUrl": "",
+    "resources": [
+      {
+        "title": "kubectl Create Deployment",
+        "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_deployment/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which command exposes a Deployment through a NodePort Service?",
+        "options": [
+          "kubectl expose deployment hello --type=NodePort --port=80",
+          "kubectl create pod hello",
+          "minikube delete",
+          "kubectl get nodes"
+        ],
+        "correctAnswer": 0,
+        "explanation": "kubectl expose creates a Service for the Deployment. NodePort makes it accessible through a port on the cluster nodes."
+      }
+    ]
+  }
+]

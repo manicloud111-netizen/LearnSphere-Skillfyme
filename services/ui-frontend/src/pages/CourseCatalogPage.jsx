@@ -38,12 +38,12 @@ export default function CourseCatalogPage() {
         page,
         limit: 12,
       }).then((r) => r.data),
-    placeholderData: { courses: PLACEHOLDER_COURSES, total: PLACEHOLDER_COURSES.length, pages: 1 },
+    placeholderData: { courses: [], total: 0, pages: 1 },
     retry: 1,
   });
 
   // Always show placeholder when API fails so the page is never empty
-  const data = (isError || !rawData) ? { courses: PLACEHOLDER_COURSES, total: PLACEHOLDER_COURSES.length, pages: 1 } : rawData;
+  const data = rawData || { courses: [], total: 0, pages: 1 };
 
   const allCategories = ['All', ...(categories?.categories || [])];
 
@@ -137,7 +137,7 @@ export default function CourseCatalogPage() {
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {(data?.courses?.length ? data.courses : PLACEHOLDER_COURSES).map((course) => (
+                {(data?.courses || []).map((course) => (
                   <CourseCard key={course._id || course.id} course={course} />
                 ))}
               </div>
@@ -162,11 +162,3 @@ export default function CourseCatalogPage() {
   );
 }
 
-const PLACEHOLDER_COURSES = [
-  { id: '1', title: 'Cloud-Native Architecture with Kubernetes', category: 'Cloud & DevOps', level: 'intermediate', instructor: { name: 'Priya Mehta' }, rating: 4.8, reviewCount: 2341, durationHours: 24, enrolledCount: 18500, price: 79.99 },
-  { id: '2', title: 'Full-Stack React & Node.js Development', category: 'Web Development', level: 'beginner', instructor: { name: 'James Whitfield' }, rating: 4.7, reviewCount: 5672, durationHours: 42, enrolledCount: 42000, price: 89.99 },
-  { id: '3', title: 'Data Science with Python & ML', category: 'Data Science', level: 'intermediate', instructor: { name: 'Sara Chen' }, rating: 4.9, reviewCount: 3210, durationHours: 36, enrolledCount: 28000, price: 99.99 },
-  { id: '4', title: 'Product Management Fundamentals', category: 'Product', level: 'beginner', instructor: { name: 'Rohan Kapoor' }, rating: 4.6, reviewCount: 1890, durationHours: 18, enrolledCount: 12000, price: 0 },
-  { id: '5', title: 'Cybersecurity Essentials', category: 'Security', level: 'beginner', instructor: { name: 'Alex Torres' }, rating: 4.5, reviewCount: 1200, durationHours: 20, enrolledCount: 9000, price: 59.99 },
-  { id: '6', title: 'Advanced Go Programming', category: 'Backend Development', level: 'advanced', instructor: { name: 'Wei Zhang' }, rating: 4.9, reviewCount: 890, durationHours: 30, enrolledCount: 7500, price: 94.99 },
-];

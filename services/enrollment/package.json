@@ -15,10 +15,14 @@
     "express": "^4.18.2",
     "helmet": "^7.1.0",
     "kafkajs": "^2.2.4",
+    "pdfkit": "^0.21.0",
     "pg": "^8.11.3",
     "pino": "^8.16.0",
     "pino-http": "^9.0.0",
+    "qrcode": "^1.5.4",
     "zod": "^3.22.4"
   },
-  "devDependencies": { "nodemon": "^3.0.2" }
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
 }

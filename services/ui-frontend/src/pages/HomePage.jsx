@@ -245,7 +245,7 @@ export default function HomePage() {
             <div className="flex justify-center py-16"><LoadingSpinner size="lg" /></div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {(featured?.courses || PLACEHOLDER_COURSES).map((course) => (
+              {(featured?.courses || []).map((course) => (
                 <CourseCard key={course._id || course.id} course={course} />
               ))}
             </div>
@@ -297,7 +297,7 @@ export default function HomePage() {
                     <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                   ))}
                 </div>
-                <p className="text-gray-300 text-sm leading-relaxed mb-6">"{quote}"</p>
+                <p className="text-gray-300 text-sm leading-relaxed mb-6">&quot;{quote}&quot;</p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                     {initials}
@@ -348,9 +348,4 @@ export default function HomePage() {
   );
 }
 
-const PLACEHOLDER_COURSES = [
-  { id: '1', title: 'Cloud-Native Architecture with Kubernetes', category: 'Cloud & DevOps', level: 'intermediate', instructor: { name: 'Priya Mehta' }, rating: 4.8, reviewCount: 2341, durationHours: 24, enrolledCount: 18500, price: 79.99, currency: 'USD' },
-  { id: '2', title: 'Full-Stack React & Node.js Development', category: 'Web Development', level: 'beginner', instructor: { name: 'James Whitfield' }, rating: 4.7, reviewCount: 5672, durationHours: 42, enrolledCount: 42000, price: 89.99, currency: 'USD' },
-  { id: '3', title: 'Data Science with Python & ML', category: 'Data Science', level: 'intermediate', instructor: { name: 'Sara Chen' }, rating: 4.9, reviewCount: 3210, durationHours: 36, enrolledCount: 28000, price: 99.99, currency: 'USD' },
-  { id: '4', title: 'Product Management Fundamentals', category: 'Product', level: 'beginner', instructor: { name: 'Rohan Kapoor' }, rating: 4.6, reviewCount: 1890, durationHours: 18, enrolledCount: 12000, price: 0, currency: 'USD' },
-];
+

@@ -48,11 +48,22 @@ export const sessionApi = {
   book: (id, data) => api.post(`/live-sessions/${id}/book`, data),
 };
 
-// Enrollment
+// Enrollment & Certificates
 export const enrollmentApi = {
   enroll: (courseId) => api.post('/enrollments', { courseId }),
+
   myEnrollments: () => api.get('/enrollments/me'),
-  progress: (enrollmentId, data) => api.patch(`/enrollments/${enrollmentId}/progress`, data),
+
+  progress: (enrollmentId, data) =>
+    api.patch(`/enrollments/${enrollmentId}/progress`, data),
+
+  myCertificates: () =>
+    api.get('/enrollments/certificates/me'),
+
+  downloadCertificate: (certificateId) =>
+    api.get(`/enrollments/certificates/${certificateId}/download`, {
+      responseType: 'blob',
+    }),
 };
 
 // Cart & Checkout

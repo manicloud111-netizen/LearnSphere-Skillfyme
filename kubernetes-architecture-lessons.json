@@ -1,0 +1,140 @@
+
+[
+  {
+    "title": "Kubernetes control plane",
+    "description": "Understand the Kubernetes control plane and how it manages the overall cluster.",
+    "duration": "30 min",
+    "content": "## Introduction\nThe Kubernetes control plane manages the cluster and maintains the desired state of applications.\n\n## Main components\n- API Server: Exposes the Kubernetes API and validates requests.\n- Scheduler: Selects suitable worker nodes for newly created Pods.\n- Controller Manager: Runs controllers that reconcile actual and desired state.\n- etcd: Stores persistent cluster configuration and state.\n\n## How the control plane works\n1. A user submits a Deployment through kubectl.\n2. The API Server validates and stores the request.\n3. Controllers observe the desired state.\n4. The Scheduler assigns Pods to suitable nodes.\n5. Kubelets on worker nodes start the containers.\n\n## Practical commands\n```bash\nkubectl cluster-info\nkubectl get nodes\nkubectl get componentstatuses\nkubectl get pods -n kube-system\nkubectl get deployments -A\n```\nNote: `kubectl get componentstatuses` is deprecated in modern Kubernetes versions. Inspect control-plane Pods and cluster monitoring tools instead.\n\n## Summary\nThe control plane coordinates scheduling, cluster state, and application management.",
+    "resources": [
+      {
+        "title": "Kubernetes control plane",
+        "url": "https://kubernetes.io/docs/concepts/overview/components/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which component exposes the Kubernetes API?",
+        "options": [
+          "Scheduler",
+          "API Server",
+          "Kubelet",
+          "Container Runtime"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The API Server is the front end of the Kubernetes control plane and exposes the Kubernetes API."
+      }
+    ]
+  },
+  {
+    "title": "Worker nodes and kubelet",
+    "description": "Learn how worker nodes run application Pods and how kubelet manages workloads.",
+    "duration": "30 min",
+    "content": "## What is a worker node?\nA worker node is a machine that runs application workloads inside Kubernetes Pods.\n\n## Main node components\n- Kubelet: Ensures assigned Pods and containers are running as specified.\n- Container Runtime: Runs containers, such as containerd or CRI-O.\n- Kube-proxy: Implements Service networking behavior on many cluster configurations. Some networking implementations replace it.\n\n## Pod lifecycle\nThe control plane assigns a Pod to a node. Kubelet observes the Pod specification, asks the container runtime to run its containers, and reports status to the API Server.\n\n## Practical commands\n```bash\nkubectl get nodes -o wide\nkubectl describe node NODE_NAME\nkubectl get pods -A -o wide\nkubectl get pods -n kube-system\nkubectl describe pod POD_NAME\n```\nReplace `NODE_NAME` and `POD_NAME` with actual names from your cluster.\n\n## Summary\nWorker nodes provide compute resources for applications, while kubelet manages the Pods assigned to each node.",
+    "resources": [
+      {
+        "title": "Nodes in Kubernetes",
+        "url": "https://kubernetes.io/docs/concepts/architecture/nodes/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which component ensures that containers described in assigned Pods are running?",
+        "options": [
+          "Kubelet",
+          "Scheduler",
+          "etcd",
+          "API Server"
+        ],
+        "correctAnswer": 0,
+        "explanation": "Kubelet runs on each node and ensures that assigned Pods and their containers are running as specified."
+      }
+    ]
+  },
+  {
+    "title": "API Server, Scheduler and Controller Manager",
+    "description": "Understand the responsibilities and interaction of three essential Kubernetes control-plane components.",
+    "duration": "35 min",
+    "content": "## API Server\nThe API Server handles Kubernetes API requests, authentication, authorization, admission control, and validation.\n\n## Scheduler\nThe Scheduler watches for unscheduled Pods and selects nodes based on resource availability, constraints, affinity, and scheduling policies.\n\n## Controller Manager\nThe Controller Manager runs controllers that continuously compare actual cluster state with desired state.\n\n## Example workflow\n1. Create a Deployment with three replicas.\n2. API Server validates and stores the request.\n3. Deployment and ReplicaSet controllers create the required Pods.\n4. Scheduler selects suitable worker nodes.\n5. Kubelets start the containers.\n\n## Practical commands\n```bash\nkubectl create deployment web --image=nginx --replicas=3\nkubectl get deployments\nkubectl get replicasets\nkubectl get pods -o wide\nkubectl scale deployment web --replicas=5\nkubectl rollout status deployment/web\nkubectl delete deployment web\n```\n\n## Summary\nThe API Server handles requests, the Scheduler assigns Pods to nodes, and controllers reconcile cluster state.",
+    "resources": [
+      {
+        "title": "Kubernetes components",
+        "url": "https://kubernetes.io/docs/concepts/overview/components/"
+      },
+      {
+        "title": "Kubernetes controllers",
+        "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which component selects a worker node for an unscheduled Pod?",
+        "options": [
+          "API Server",
+          "Controller Manager",
+          "Scheduler",
+          "Kubelet"
+        ],
+        "correctAnswer": 2,
+        "explanation": "The Scheduler selects an appropriate node for Pods that have not yet been assigned to a node."
+      }
+    ]
+  },
+  {
+    "title": "etcd and cluster state",
+    "description": "Learn how etcd stores Kubernetes cluster data and why reliable backups are important.",
+    "duration": "30 min",
+    "content": "## What is etcd?\netcd is a distributed, consistent key-value store used by Kubernetes to persist cluster state and configuration.\n\n## What does etcd store?\n- Kubernetes resource information.\n- Deployment and Pod specifications.\n- Cluster configuration and metadata.\n- Other persistent state managed through the API Server.\n\n## Why etcd matters\nThe Kubernetes control plane depends on etcd to recover and understand the desired cluster state. Loss or corruption of etcd data can seriously affect cluster availability.\n\n## Backup and recovery\nFor self-managed clusters, etcd backups should be protected, encrypted, monitored, and tested. Managed Kubernetes services may manage etcd backups as part of their control plane offering.\n\n## Practical inspection commands\n```bash\nkubectl get nodes\nkubectl get deployments -A\nkubectl get pods -A\nkubectl get configmaps -A\nkubectl get secrets -A\n```\nThese commands inspect resources through the API Server; they do not directly query etcd.\n\n## Summary\netcd provides durable storage for Kubernetes cluster state. Reliable backup and recovery planning are essential for self-managed control planes.",
+    "resources": [
+      {
+        "title": "etcd documentation",
+        "url": "https://etcd.io/docs/"
+      },
+      {
+        "title": "Operating etcd clusters",
+        "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "What is the primary purpose of etcd in Kubernetes?",
+        "options": [
+          "Build container images",
+          "Store persistent cluster state",
+          "Schedule application Pods",
+          "Expose application websites"
+        ],
+        "correctAnswer": 1,
+        "explanation": "etcd is the consistent key-value store used to persist Kubernetes cluster data."
+      }
+    ]
+  },
+  {
+    "title": "Kubernetes networking and DNS",
+    "description": "Understand Pod networking, Services, cluster DNS, and how workloads communicate.",
+    "duration": "35 min",
+    "content": "## Kubernetes networking model\nKubernetes networking enables Pods to communicate across nodes. Each Pod receives its own cluster IP address through the cluster networking implementation.\n\n## Important networking concepts\n- Pod networking: Enables communication between Pods.\n- Service: Provides a stable virtual endpoint for a group of Pods.\n- ClusterIP: Exposes a Service internally within the cluster.\n- NodePort: Exposes a Service through a port on cluster nodes.\n- LoadBalancer: Integrates with supported infrastructure to provide an external load balancer.\n- DNS: Enables workloads to discover Services by name.\n\n## Example\nCreate a Deployment and expose it through a Service:\n```bash\nkubectl create deployment web --image=nginx --replicas=2\nkubectl expose deployment web --port=80 --type=ClusterIP\nkubectl get services\nkubectl get endpointslices\nkubectl get pods -o wide\nkubectl describe service web\nkubectl delete service web\nkubectl delete deployment web\n```\n\n## Service discovery\nWithin a cluster, applications can typically access a Service using its DNS name, such as `web` from the same namespace or `web.default.svc.cluster.local` using the full service name.\n\n## Summary\nPod networking, Services, and DNS provide connectivity and service discovery for Kubernetes applications.",
+    "resources": [
+      {
+        "title": "Kubernetes Services",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+      },
+      {
+        "title": "DNS for Services and Pods",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Kubernetes Service type is normally used for internal cluster communication?",
+        "options": [
+          "NodePort",
+          "LoadBalancer",
+          "ClusterIP",
+          "ExternalName"
+        ],
+        "correctAnswer": 2,
+        "explanation": "ClusterIP provides an internal virtual IP address for accessing a Service within the cluster."
+      }
+    ]
+  }
+]

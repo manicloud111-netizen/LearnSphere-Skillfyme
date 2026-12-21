@@ -1,5 +1,6 @@
+
 import React, { Suspense, lazy, Component } from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, Link } from 'react-router-dom';
 import Layout from './components/Layout/Layout.jsx';
 import LoadingSpinner from './components/common/LoadingSpinner.jsx';
 import { useAuthStore } from './store/authStore.js';
@@ -7,6 +8,7 @@ import { useAuthStore } from './store/authStore.js';
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const CourseCatalogPage = lazy(() => import('./pages/CourseCatalogPage.jsx'));
 const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage.jsx'));
+const LearningPlayerPage = lazy(() => import('./pages/LearningPlayerPage.jsx'));
 const LearningPathsPage = lazy(() => import('./pages/LearningPathsPage.jsx'));
 const LiveSessionsPage = lazy(() => import('./pages/LiveSessionsPage.jsx'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
@@ -33,20 +35,27 @@ class ErrorBoundary extends Component {
             </svg>
           </div>
           <h2 className="text-xl font-bold text-gray-900 mb-2">Something went wrong</h2>
-          <p className="text-gray-500 text-sm mb-6">This page encountered an error. Try going back or refreshing.</p>
-          <Link to="/" className="btn-primary" onClick={() => this.setState({ hasError: false })}>
+          <p className="text-gray-500 text-sm mb-6">
+            This page encountered an error. Try going back or refreshing.
+          </p>
+          <Link
+            to="/"
+            className="btn-primary"
+            onClick={() => this.setState({ hasError: false })}
+          >
             Go Home
           </Link>
         </div>
       );
     }
+
     return this.props.children;
   }
 }
 
 function ProtectedRoute({ children }) {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  return isAuthenticated ? children : <Navigate to="/login" replace />;
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  return isAuthenticated ? children : <LoginPage />;
 }
 
 export default function App() {
@@ -55,9 +64,11 @@ export default function App() {
       <Suspense fallback={<LoadingSpinner fullScreen />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="courses" element={<CourseCatalogPage />} />
+
             <Route
               path="courses/:courseId"
               element={
@@ -66,8 +77,21 @@ export default function App() {
                 </ErrorBoundary>
               }
             />
+
+            <Route
+              path="learn/:courseId"
+              element={
+                <ProtectedRoute>
+                  <ErrorBoundary>
+                    <LearningPlayerPage />
+                  </ErrorBoundary>
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="learning-paths" element={<LearningPathsPage />} />
             <Route path="live-sessions" element={<LiveSessionsPage />} />
+
             <Route
               path="dashboard"
               element={
@@ -76,6 +100,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="enroll/:courseId"
               element={
@@ -84,6 +109,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="checkout"
               element={
@@ -92,6 +118,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route
               path="profile"
               element={
@@ -100,6 +127,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

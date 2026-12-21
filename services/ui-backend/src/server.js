@@ -1,3 +1,4 @@
+import { clients } from './utils/serviceClient.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -49,6 +50,29 @@ app.use('/api/auth', authRouter);
 app.use('/api/courses', coursesRouter);
 app.use('/api/learning-paths', learningPathsRouter);
 app.use('/api/live-sessions', sessionsRouter);
+// Public certificate verification (no login required).
+app.get(
+  '/api/certificates/verify/:certificateNumber',
+  async (req, res, next) => {
+    try {
+      const certificateNumber = req.params.certificateNumber
+        .trim()
+        .toUpperCase();
+
+      const { data } = await clients.enrollment.get(
+        `/api/v1/certificates/verify/${encodeURIComponent(certificateNumber)}`
+      );
+
+      res.json(data);
+    } catch (err) {
+      if (err.response) {
+        return res.status(err.response.status).json(err.response.data);
+      }
+
+      next(err);
+    }
+  }
+);
 app.use('/api/enrollments', authMiddleware, enrollmentsRouter);
 app.use('/api/cart', authMiddleware, cartRouter);
 app.use('/api/payments', authMiddleware, paymentsRouter);

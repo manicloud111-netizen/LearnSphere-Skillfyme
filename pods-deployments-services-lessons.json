@@ -1,0 +1,144 @@
+
+[
+  {
+    "title": "Understanding Kubernetes Pods",
+    "description": "Learn what Pods are, how they work, and how Kubernetes uses them to run containers.",
+    "content": "# Introduction\n\nA Pod is the smallest deployable unit in Kubernetes. It represents one or more containers that share networking, storage, and configuration.\n\n## Key concepts\n\n- Pod: The basic execution unit in Kubernetes.\n- Container: Runs an application inside a Pod.\n- Pod IP: Each Pod receives its own IP address.\n- Shared storage: Containers in a Pod can share volumes.\n- Lifecycle: Pods can be created, scheduled, restarted, and terminated.\n\n## Single-container and multi-container Pods\n\nMost Pods contain one application container. Some Pods contain multiple tightly coupled containers that work together, such as an application container and a logging sidecar.\n\n## Pod lifecycle\n\nA Pod commonly moves through Pending, Running, Succeeded, or Failed phases. Kubernetes also reports Unknown when it cannot determine the Pod state.\n\n## Practical commands\n\n```bash\nkubectl get pods\nkubectl get pods -o wide\nkubectl describe pod POD_NAME\nkubectl get pod POD_NAME -o yaml\nkubectl logs POD_NAME\n```\n\n## Summary\n\nPods provide the execution environment for containers. Understanding Pods is essential before working with Deployments and Services.",
+    "duration": "30 min",
+    "resources": [
+      {
+        "title": "Kubernetes Pods Documentation",
+        "url": "https://kubernetes.io/docs/concepts/workloads/pods/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "What is the smallest deployable unit in Kubernetes?",
+        "options": [
+          "Container",
+          "Pod",
+          "Node",
+          "Deployment"
+        ],
+        "correctAnswer": 1,
+        "explanation": "A Pod is the smallest deployable unit in Kubernetes and can contain one or more containers."
+      }
+    ]
+  },
+  {
+    "title": "Creating and Managing Pods",
+    "description": "Create Pods using YAML manifests and manage their lifecycle with kubectl.",
+    "content": "# Introduction\n\nKubernetes Pods can be created imperatively with kubectl or declaratively using YAML manifests.\n\n## Creating a Pod with YAML\n\nCreate a file named pod.yaml:\n\n```yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: nginx-pod\n  labels:\n    app: nginx\nspec:\n  containers:\n    - name: nginx\n      image: nginx:1.27\n      ports:\n        - containerPort: 80\n```\n\n## Apply the manifest\n\n```bash\nkubectl apply -f pod.yaml\nkubectl get pods\nkubectl describe pod nginx-pod\n```\n\n## Other useful operations\n\n```bash\nkubectl get pods -o wide\nkubectl logs nginx-pod\nkubectl exec -it nginx-pod -- sh\nkubectl delete pod nginx-pod\n```\n\n## Labels and selectors\n\nLabels are key-value pairs attached to Kubernetes objects. Selectors identify resources using those labels. They are important for grouping Pods and connecting them to Services.\n\nExample:\n\n```bash\nkubectl get pods -l app=nginx\n```\n\n## Important note\n\nA Pod created directly is not automatically recreated if it is deleted. Controllers such as Deployments provide workload management and replacement.\n\n## Summary\n\nYAML manifests make Pod configuration repeatable. kubectl helps inspect, troubleshoot, and manage Pod resources.",
+    "duration": "35 min",
+    "resources": [
+      {
+        "title": "Configure a Pod",
+        "url": "https://kubernetes.io/docs/tasks/configure-pod-container/"
+      },
+      {
+        "title": "kubectl Cheat Sheet",
+        "url": "https://kubernetes.io/docs/reference/kubectl/cheatsheet/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which kubectl command creates or updates resources from a YAML manifest?",
+        "options": [
+          "kubectl logs",
+          "kubectl apply -f",
+          "kubectl describe",
+          "kubectl delete"
+        ],
+        "correctAnswer": 1,
+        "explanation": "kubectl apply -f applies the configuration defined in a YAML manifest."
+      }
+    ]
+  },
+  {
+    "title": "Deployments and ReplicaSets",
+    "description": "Understand how Deployments manage ReplicaSets and maintain the desired number of application Pods.",
+    "content": "# Introduction\n\nA Deployment is a Kubernetes workload resource used to manage stateless applications. It provides declarative updates and manages ReplicaSets to maintain the desired number of Pods.\n\n## Why use Deployments?\n\n- Maintain a desired number of replicas.\n- Replace failed or deleted Pods.\n- Support rolling updates.\n- Enable rollout history and rollback.\n- Manage application versions declaratively.\n\n## Deployment YAML example\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: nginx-deployment\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: nginx\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n        - name: nginx\n          image: nginx:1.27\n          ports:\n            - containerPort: 80\n```\n\n## Create and inspect a Deployment\n\n```bash\nkubectl apply -f deployment.yaml\nkubectl get deployments\nkubectl get replicasets\nkubectl get pods\nkubectl describe deployment nginx-deployment\n```\n\n## How ReplicaSets work\n\nA ReplicaSet ensures that the requested number of matching Pods are running. A Deployment manages ReplicaSets so it can update and roll back application versions.\n\n## Summary\n\nDeployments provide reliable application management by controlling ReplicaSets and maintaining the desired Pod count.",
+    "duration": "35 min",
+    "resources": [
+      {
+        "title": "Kubernetes Deployments",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      },
+      {
+        "title": "ReplicaSet Documentation",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Kubernetes resource manages ReplicaSets for declarative application updates?",
+        "options": [
+          "Pod",
+          "Service",
+          "Deployment",
+          "ConfigMap"
+        ],
+        "correctAnswer": 2,
+        "explanation": "A Deployment manages ReplicaSets and supports declarative updates, scaling, rollout history, and rollback."
+      }
+    ]
+  },
+  {
+    "title": "Scaling and Rolling Updates",
+    "description": "Scale application replicas and perform rolling updates and rollbacks with Kubernetes Deployments.",
+    "content": "# Introduction\n\nKubernetes supports scaling and controlled application updates through Deployments. These features help maintain application availability while changing workload capacity or application versions.\n\n## Scaling a Deployment\n\nIncrease or decrease the number of Pod replicas:\n\n```bash\nkubectl scale deployment nginx-deployment --replicas=5\nkubectl get deployment nginx-deployment\nkubectl get pods\n```\n\n## Rolling updates\n\nA rolling update gradually replaces old Pods with new Pods. This helps avoid taking the entire application offline during an update.\n\nUpdate the container image:\n\n```bash\nkubectl set image deployment/nginx-deployment nginx=nginx:1.28\nkubectl rollout status deployment/nginx-deployment\n```\n\n## Check rollout history\n\n```bash\nkubectl rollout history deployment/nginx-deployment\n```\n\n## Roll back an update\n\n```bash\nkubectl rollout undo deployment/nginx-deployment\nkubectl rollout status deployment/nginx-deployment\n```\n\n## Update strategy\n\n- RollingUpdate: Gradually replaces old Pods with new Pods.\n- Recreate: Terminates existing Pods before creating new ones.\n\n## Summary\n\nScaling adjusts the number of replicas. Rolling updates and rollbacks help manage application releases while controlling service disruption.",
+    "duration": "35 min",
+    "resources": [
+      {
+        "title": "Deployment Updates",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#updating-a-deployment"
+      },
+      {
+        "title": "Deployment Rollback",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which command rolls back a Kubernetes Deployment to its previous revision?",
+        "options": [
+          "kubectl rollout undo",
+          "kubectl delete deployment",
+          "kubectl scale deployment",
+          "kubectl get replicasets"
+        ],
+        "correctAnswer": 0,
+        "explanation": "kubectl rollout undo deployment/NAME rolls back a Deployment to its previous revision by default."
+      }
+    ]
+  },
+  {
+    "title": "Kubernetes Services and Service Discovery",
+    "description": "Expose applications running in Pods using Services and understand Kubernetes service discovery.",
+    "content": "# Introduction\n\nPods are temporary resources. Their IP addresses can change when Pods are replaced. Kubernetes Services provide a stable network endpoint for accessing a group of Pods.\n\n## How Services work\n\nA Service selects Pods using labels and provides a stable virtual IP address and DNS name for accessing them.\n\n## Service types\n\n- ClusterIP: Exposes a Service internally within the cluster. This is the default type.\n- NodePort: Exposes a Service on a port on each node.\n- LoadBalancer: Uses an external load balancer when supported by the infrastructure.\n- ExternalName: Maps a Service to an external DNS name.\n\n## Service YAML example\n\n```yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: nginx-service\nspec:\n  type: ClusterIP\n  selector:\n    app: nginx\n  ports:\n    - port: 80\n      targetPort: 80\n      protocol: TCP\n```\n\n## Create and inspect a Service\n\n```bash\nkubectl apply -f service.yaml\nkubectl get services\nkubectl describe service nginx-service\nkubectl get endpointslices\n```\n\n## Service discovery and DNS\n\nKubernetes DNS allows workloads to locate Services by name. A Service named nginx-service in the default namespace can typically be reached using nginx-service from the same namespace, or nginx-service.default.svc.cluster.local using its fully qualified DNS name.\n\n## Summary\n\nServices provide stable networking for changing groups of Pods. Service types control how applications are exposed inside or outside the cluster.",
+    "duration": "40 min",
+    "resources": [
+      {
+        "title": "Kubernetes Services",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+      },
+      {
+        "title": "DNS for Services and Pods",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Kubernetes Service type is normally used for internal cluster communication?",
+        "options": [
+          "NodePort",
+          "LoadBalancer",
+          "ClusterIP",
+          "ExternalName"
+        ],
+        "correctAnswer": 2,
+        "explanation": "ClusterIP provides an internal virtual IP address for accessing a Service within the Kubernetes cluster."
+      }
+    ]
+  }
+]

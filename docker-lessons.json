@@ -1,0 +1,128 @@
+
+[
+  {
+    "title": "Docker architecture",
+    "description": "Understand Docker Engine, images, containers, registries, and how Docker components work together.",
+    "duration": "30 min",
+    "content": "## Introduction\nDocker is a containerization platform that packages applications and their dependencies into portable containers.\n\n## Core components\n- Docker Client: Sends commands to the Docker daemon.\n- Docker Daemon: Builds, runs, and manages Docker objects.\n- Docker Images: Read-only templates used to create containers.\n- Docker Containers: Running instances of images.\n- Docker Registry: Stores and distributes images.\n\n## How Docker works\nWhen you execute `docker run nginx`, the Docker client communicates with the daemon. Docker downloads the image if necessary, creates a container, and starts it.\n\n## Practical commands\n```bash\ndocker version\ndocker info\ndocker images\ndocker ps\ndocker run -d --name web nginx\ndocker logs web\ndocker stop web\ndocker rm web\n```\n\n## Summary\nDocker architecture separates the client, daemon, images, containers, and registries to simplify application packaging and deployment.",
+    "resources": [
+      {
+        "title": "Docker architecture",
+        "url": "https://docs.docker.com/get-started/docker-overview/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Docker component builds and manages containers?",
+        "options": [
+          "Docker Client",
+          "Docker Daemon",
+          "Docker Registry",
+          "Dockerfile"
+        ],
+        "correctAnswer": 1,
+        "explanation": "The Docker daemon manages Docker objects, including images, containers, networks, and volumes."
+      }
+    ]
+  },
+  {
+    "title": "Dockerfiles",
+    "description": "Learn to create Dockerfiles and build optimized container images.",
+    "duration": "30 min",
+    "content": "## What is a Dockerfile?\nA Dockerfile is a text file containing instructions used to build a Docker image.\n\n## Important instructions\n- FROM: Selects the base image.\n- WORKDIR: Sets the working directory.\n- COPY: Copies files into the image.\n- RUN: Executes commands during image building.\n- EXPOSE: Documents the application port.\n- ENV: Defines environment variables.\n- CMD: Specifies the default command.\n- ENTRYPOINT: Defines the main executable.\n\n## Example Dockerfile\n```dockerfile\nFROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install\nCOPY . .\nEXPOSE 3000\nCMD [\"npm\", \"start\"]\n```\n\n## Build and run\n```bash\ndocker build -t my-node-app:v1 .\ndocker run -d -p 3000:3000 --name my-app my-node-app:v1\ndocker ps\ndocker logs my-app\n```\n\n## Best practices\n- Use small and trusted base images.\n- Add a `.dockerignore` file.\n- Use multi-stage builds where appropriate.\n- Avoid storing secrets in image layers.\n- Pin image versions for reproducibility.\n\n## Summary\nDockerfiles make container image creation repeatable and version-controlled.",
+    "resources": [
+      {
+        "title": "Dockerfile reference",
+        "url": "https://docs.docker.com/reference/dockerfile/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Dockerfile instruction selects the base image?",
+        "options": [
+          "RUN",
+          "COPY",
+          "FROM",
+          "CMD"
+        ],
+        "correctAnswer": 2,
+        "explanation": "FROM specifies the base image on which the new image is built."
+      }
+    ]
+  },
+  {
+    "title": "Docker images",
+    "description": "Understand image layers, tags, registries, image building, and image management.",
+    "duration": "30 min",
+    "content": "## What is a Docker image?\nA Docker image is an immutable template used to create containers. Images are assembled from layers.\n\n## Image layers\nEach build instruction can create a layer. Docker caches reusable layers to make subsequent builds faster.\n\n## Image naming\nAn image commonly uses the format `repository:tag`, such as `nginx:1.27`.\n\n## Common commands\n```bash\ndocker pull nginx:alpine\ndocker images\ndocker build -t my-app:v1 .\ndocker tag my-app:v1 username/my-app:v1\ndocker inspect my-app:v1\ndocker history my-app:v1\ndocker rmi my-app:v1\n```\n\n## Docker registry\nA registry stores and distributes container images. Docker Hub is a commonly used public registry. Private registries can be used for enterprise workloads.\n\n## Best practices\n- Use meaningful image tags.\n- Avoid relying on the mutable `latest` tag in production.\n- Scan images for vulnerabilities.\n- Keep images small.\n- Rebuild images regularly to include security updates.\n\n## Summary\nDocker images provide consistent application packaging across development, testing, and production.",
+    "resources": [
+      {
+        "title": "Docker image documentation",
+        "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "What is a Docker image?",
+        "options": [
+          "A running container",
+          "An immutable template used to create containers",
+          "A Docker network",
+          "A running Docker daemon"
+        ],
+        "correctAnswer": 1,
+        "explanation": "A Docker image is a read-only template used to create and start containers."
+      }
+    ]
+  },
+  {
+    "title": "Container networking",
+    "description": "Learn Docker networks, container communication, port publishing, and service connectivity.",
+    "duration": "30 min",
+    "content": "## Introduction\nDocker networking allows containers to communicate with one another and with external systems.\n\n## Common network drivers\n- Bridge: Commonly used for communication between containers on one Docker host.\n- Host: Shares the host network namespace.\n- None: Disables normal container networking.\n- Overlay: Supports communication across multiple Docker hosts in supported environments.\n\n## Common commands\n```bash\ndocker network ls\ndocker network create app-network\ndocker run -d --name web --network app-network nginx\ndocker network inspect app-network\ndocker network connect app-network web\ndocker network rm app-network\n```\n\n## Publish container ports\n```bash\ndocker run -d -p 8080:80 --name web nginx\n```\nThe host port 8080 forwards traffic to port 80 inside the container.\n\n## Best practices\n- Use user-defined bridge networks for application containers.\n- Publish only the ports that need external access.\n- Use service names for container communication on user-defined networks.\n- Avoid exposing databases publicly without a security requirement.\n\n## Summary\nDocker networking provides isolated and configurable communication between containers and external services.",
+    "resources": [
+      {
+        "title": "Docker networking",
+        "url": "https://docs.docker.com/engine/network/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Docker network driver is commonly used for communication between containers on one host?",
+        "options": [
+          "Bridge",
+          "None",
+          "Host",
+          "Overlay"
+        ],
+        "correctAnswer": 0,
+        "explanation": "The bridge driver allows containers on the same Docker host to communicate through a virtual network."
+      }
+    ]
+  },
+  {
+    "title": "Docker volumes",
+    "description": "Understand persistent container storage, named volumes, bind mounts, and backup considerations.",
+    "duration": "30 min",
+    "content": "## Why storage is important\nContainer writable layers are temporary. Data that must survive container replacement should be stored outside the container's writable layer.\n\n## Docker storage options\n- Volumes: Managed by Docker and suitable for persistent application data.\n- Bind mounts: Map a host filesystem path into a container.\n- tmpfs mounts: Store temporary data in host memory on supported Linux systems.\n\n## Volume commands\n```bash\ndocker volume create app-data\ndocker volume ls\ndocker run -d --name database -v app-data:/var/lib/data nginx\ndocker volume inspect app-data\ndocker volume rm app-data\n```\n\n## Bind mount example\n```bash\ndocker run -d --name web -v ./website:/usr/share/nginx/html:ro nginx\n```\nThe `ro` option mounts the directory as read-only.\n\n## Best practices\n- Use named volumes for persistent application data.\n- Back up important volumes regularly.\n- Apply suitable access permissions.\n- Avoid deleting volumes containing required data.\n- Test restore procedures.\n\n## Summary\nVolumes and mounts separate important data from container lifecycles, helping applications retain data when containers are recreated.",
+    "resources": [
+      {
+        "title": "Docker storage",
+        "url": "https://docs.docker.com/engine/storage/"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Which Docker storage option is managed by Docker and commonly used for persistent data?",
+        "options": [
+          "Container writable layer",
+          "Named volume",
+          "Temporary container filesystem",
+          "Docker image layer"
+        ],
+        "correctAnswer": 1,
+        "explanation": "Named volumes are managed by Docker and allow data to persist independently of a container's lifecycle."
+      }
+    ]
+  }
+]

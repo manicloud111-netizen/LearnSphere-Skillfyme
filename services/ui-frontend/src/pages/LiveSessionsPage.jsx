@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Video, Calendar, Clock, Users, BookmarkPlus, Wifi, CheckCircle, X } from 'lucide-react';
+import { Calendar, Clock, Users, BookmarkPlus, Wifi, CheckCircle, X } from 'lucide-react';
 import { sessionApi } from '../utils/api.js';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 
@@ -184,3 +184,4 @@ const PLACEHOLDER_SESSIONS = [
   { id: '3', title: 'Ask Me Anything: Breaking into Data Science', description: 'Open Q&A with a senior data scientist from Netflix. No topic off-limits.', format: 'qa', instructor: { name: 'Sara Chen' }, scheduledAt: '2026-06-14T18:00:00Z', durationMinutes: 60, enrolledCount: 189, capacity: 200, price: 0, isLive: true },
   { id: '4', title: 'System Design Interview Masterclass', description: '1:1 mock system design interviews with live feedback from FAANG engineers.', format: 'mentoring', instructor: { name: 'Rohan Kapoor' }, scheduledAt: '2026-06-17T09:00:00Z', durationMinutes: 60, enrolledCount: 4, capacity: 5, price: 99, isLive: false },
 ];
+

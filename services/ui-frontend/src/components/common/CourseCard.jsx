@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Clock, Users, Cloud, Code2, Database, Shield, Cpu, TrendingUp, Layers, BookOpen, Palette } from 'lucide-react';
+import { Star, Clock, Users, Cloud, Code2, Database, Shield, Cpu, TrendingUp, Layers, Palette } from 'lucide-react';
 import { clsx } from 'clsx';
 
 const LEVEL_STYLES = {
@@ -88,7 +88,7 @@ function CardThumbnail({ category, title, level, price }) {
 export default function CourseCard({ course }) {
   const {
     _id, id, title, instructor, category, level,
-    rating, reviewCount, durationHours, enrolledCount, price, currency = 'USD',
+    rating, reviewCount, durationHours, enrolledCount, price, 
   } = course;
 
   const courseId = _id || id;
@@ -160,3 +160,5 @@ export default function CourseCard({ course }) {
     </Link>
   );
 }
+
+
