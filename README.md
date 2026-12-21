@@ -1226,3 +1226,13 @@ The BFF is a natural magnet for business logic that belongs in domain services. 
 
 **Learnsyte Learning Private Limited (Skillfyme)**. All rights reserved.
 
+
+---
+
+## Project Attribution
+
+This repository is based on the LearnSphere project originally hosted by Skillfyme.
+
+Original repository: https://github.com/SkillfymeLearning/Project-1-LearnSphere_Skillfyme
+
+This submission includes my modifications and enhancements. Original project ownership and applicable license terms are acknowledged.
